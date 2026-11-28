@@ -31,7 +31,7 @@ def retrieve_runs():
             con,
             """
             SELECT *
-            FROM run_assistant.main.mart_all_runs
+            FROM run_assistant.main.fact_runs
             """,
             [],
         )
@@ -57,7 +57,7 @@ def retrieve_breakdown_per_km(run_id: str):
             con,
             """
             SELECT *
-            FROM run_assistant.main.mart_breakdown_per_km
+            FROM run_assistant.main.fact_breakdown_per_km
             WHERE run_id = ?
             """,
             [run_id],
@@ -89,7 +89,7 @@ def retrieve_weekly_hr_data():
                 sum(time) as total,
                 week_number
             from mart_hr_zones h 
-            join mart_all_runs r on r.id = run_id 
+            join fact_runs r on r.id = run_id 
             join dim_date d on d.date_day = r.date 
             group by d.week_number)
 
@@ -101,7 +101,7 @@ def retrieve_weekly_hr_data():
                 round(sum(time), 2) as time_in_zone,
                 round(sum(time) / t.total * 100, 2) as percentage_in_zone
             from mart_hr_zones h 
-            join mart_all_runs r on r.id = run_id 
+            join fact_runs r on r.id = run_id 
             join dim_date d on d.date_day = r.date 
             join total_run_time t on t.week_number = d.week_number
             group by d.week_number, zone_name, min_hr, max_hr, t.total
